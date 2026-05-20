@@ -1,6 +1,22 @@
 (function () {
   document.documentElement.classList.add("js-reveal");
 
+  function lockHeader() {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    header.style.position = "fixed";
+    header.style.top = "0";
+    header.style.left = "0";
+    header.style.right = "0";
+    header.style.width = "100%";
+    header.style.zIndex = "9999";
+    header.style.maxWidth = "100vw";
+  }
+
+  lockHeader();
+  window.addEventListener("scroll", lockHeader, { passive: true });
+  window.addEventListener("resize", lockHeader, { passive: true });
+
   const PHONE = "35799977871";
   const STORAGE_KEY = "aimie-lang";
   let currentLang = "en";
