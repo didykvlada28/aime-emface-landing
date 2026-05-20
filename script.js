@@ -1,4 +1,6 @@
 (function () {
+  document.documentElement.classList.add("js-reveal");
+
   const PHONE = "35799977871";
   const STORAGE_KEY = "aimie-lang";
   let currentLang = "en";
@@ -8,6 +10,7 @@
   }
 
   function t(lang, key) {
+    if (!window.I18N || !window.I18N[lang]) return null;
     return getNested(window.I18N[lang], key);
   }
 
@@ -36,7 +39,7 @@
   }
 
   function setLang(lang) {
-    if (!window.I18N[lang]) return;
+    if (!window.I18N || !window.I18N[lang]) return;
     currentLang = lang;
     localStorage.setItem(STORAGE_KEY, lang);
 
@@ -94,12 +97,22 @@
     });
   }
 
+  function revealIfInView(el) {
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    if (rect.bottom > 0 && rect.top < vh * 0.92) {
+      el.classList.add("is-visible");
+      return true;
+    }
+    return false;
+  }
+
   function initReveal() {
     const reveals = document.querySelectorAll(".reveal");
     if (!reveals.length) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
+    if (prefersReduced || !("IntersectionObserver" in window)) {
       reveals.forEach((el) => el.classList.add("is-visible"));
       return;
     }
@@ -113,10 +126,12 @@
           }
         });
       },
-      { root: null, rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
+      { root: null, rootMargin: "0px 0px -5% 0px", threshold: 0.08 }
     );
 
-    reveals.forEach((el) => observer.observe(el));
+    reveals.forEach((el) => {
+      if (!revealIfInView(el)) observer.observe(el);
+    });
   }
 
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -124,6 +139,8 @@
   const initial = saved || (browserRu ? "ru" : "en");
 
   initLangSwitch();
-  setLang(initial);
+  if (window.I18N) {
+    setLang(initial);
+  }
   initReveal();
 })();
