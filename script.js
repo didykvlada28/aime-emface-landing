@@ -19,7 +19,27 @@
 
   const PHONE = "35799977871";
   const STORAGE_KEY = "aimie-lang";
+  const META_LEAD_EVENT = "Lead";
+  const LEAD_CLICK_SELECTOR =
+    "a.btn, a.btn--whatsapp, a.side-wa, a.bottom-cta__btn, button.lang-switch__btn, a[href^='tel:']";
   let currentLang = "en";
+
+  function trackMetaLead() {
+    if (typeof window.fbq === "function") {
+      window.fbq("track", META_LEAD_EVENT);
+    }
+  }
+
+  function initMetaLeadTracking() {
+    document.addEventListener(
+      "click",
+      (e) => {
+        const el = e.target.closest(LEAD_CLICK_SELECTOR);
+        if (el) trackMetaLead();
+      },
+      true
+    );
+  }
 
   function getNested(obj, path) {
     return path.split(".").reduce((o, k) => (o && o[k] !== undefined ? o[k] : null), obj);
@@ -154,6 +174,7 @@
   const browserRu = navigator.language && navigator.language.startsWith("ru");
   const initial = saved || (browserRu ? "ru" : "en");
 
+  initMetaLeadTracking();
   initLangSwitch();
   if (window.I18N) {
     setLang(initial);
